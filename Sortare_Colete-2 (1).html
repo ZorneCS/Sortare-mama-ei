@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sortare Colete pe Țări</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8ebee; --paper:#fff; --ink:#1b2230; --mut:#5d6675; --line:#d4d9e0; --soft:#f4f6f8;
+  --red:#c4161c; --red-soft:#fde8e8; --green:#1d7f49; --amber:#d9930c; --amber-soft:#fff4dc;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Barlow",system-ui,"Segoe UI",Roboto,sans-serif; --f-mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overscroll-behavior:none}
+#fileWarn{background:#fff4dc;color:#5a3d00;border-bottom:2px solid #d9930c;padding:10px 14px;font-size:14px;line-height:1.4}
+#fileWarn b{color:#3a2700}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:var(--ink);color:#fff;border-bottom:5px solid var(--red)}
+header h1{margin:0;font:700 22px/1.05 var(--f-display);letter-spacing:.3px}
+header p{margin:2px 0 0;color:#aeb6c4;font-size:13px}
+main{padding:12px max(10px,env(safe-area-inset-right,0px)) 30px max(10px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+section{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 14px;min-width:0}
+h2{margin:0 0 6px;font:700 20px/1.2 var(--f-display);display:flex;align-items:center;gap:8px}
+h3{margin:0 0 8px;font:700 17px/1.2 var(--f-display);letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.hint{margin:0 0 10px;color:var(--mut);font-size:14px}
+.hint b{color:var(--ink)}
+.btn{border:0;border-radius:6px;padding:10px 15px;min-height:44px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 11px;min-height:38px;font-size:13.5px}
+.btn:not(:disabled):hover{filter:brightness(1.12)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.opt{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);min-height:38px}
+.opt input{width:20px;height:20px}
+.mini{font-size:13px;color:var(--mut)}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--red);font-weight:600;flex-wrap:wrap}
+.err{color:var(--red);font-weight:600;font-size:14px;margin-top:6px}
+.ok{color:var(--green);font-weight:600;font-size:14px;margin-top:6px}
+
+.scanfield{display:flex;gap:8px;align-items:stretch}
+#sIn{flex:1;min-width:0;border:3px solid var(--ink);border-radius:10px;padding:14px;font:700 21px/1.1 var(--f-mono);letter-spacing:.5px;background:#fff;text-transform:uppercase}
+#sIn:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+#sIn::placeholder{color:#9aa4b2;font:600 17px var(--f-body);letter-spacing:0;text-transform:none}
+.sready{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--green);font-weight:600;margin-bottom:8px}
+.sready .dot{width:11px;height:11px;border-radius:50%;background:var(--green);flex:none;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(29,127,73,.45)}70%{box-shadow:0 0 0 9px rgba(29,127,73,0)}100%{box-shadow:0 0 0 0 rgba(29,127,73,0)}}
+.ochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.och{font:700 18px/1 var(--f-display);padding:9px 12px;border-radius:6px;letter-spacing:.4px}
+.och b{font-size:20px;margin-left:4px;font-variant-numeric:tabular-nums}
+.slog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.slog li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-left:10px solid #9aa4b2;border-radius:6px;padding:8px 10px;background:#fff}
+.slog .v{font:700 18px/1 var(--f-display);letter-spacing:.4px;min-width:38px}
+.slog .c{font:600 14px/1.25 var(--f-mono);word-break:break-all}
+.slog .m{font-size:12.5px;color:var(--mut)}
+.slog .t{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.crow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px}
+.crow span{flex:1;min-width:0}
+.crow input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff;flex:none;cursor:pointer}
+select{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;min-height:42px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#f3f5f7;text-align:left;font-weight:600;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid #eceff3;vertical-align:top}
+td code{font:600 12.5px var(--f-mono);background:var(--soft);padding:1px 5px;border-radius:3px;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #9aa4b2;background:#fff;color:#4a5361;font:700 12px/1 Georgia,serif;font-style:italic;cursor:pointer;padding:0;flex:none}
+#pop{position:fixed;z-index:70;max-width:min(380px,calc(100vw - 24px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(20,30,45,.18);padding:12px 14px;font-size:14px;line-height:1.5}
+#pop h5{margin:0 0 4px;font:700 15px/1.2 var(--f-display)}
+#pop p{margin:4px 0 0}
+
+#ov{position:fixed;inset:0;z-index:60;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:10px;overflow-y:auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px));text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none}
+#ov .cc{font:700 clamp(110px,40vw,240px)/.85 var(--f-display);letter-spacing:2px}
+#ov .big{font:700 clamp(64px,20vw,140px)/.9 var(--f-display);letter-spacing:1px}
+#ov .what{font:700 clamp(24px,7vw,42px)/1.1 var(--f-display);letter-spacing:.3px}
+#ov .code{font:700 clamp(15px,4.4vw,22px)/1.2 var(--f-mono);background:rgba(0,0,0,.16);padding:6px 12px;border-radius:6px;word-break:break-all;max-width:100%}
+#ov .det{font-size:clamp(15px,4.2vw,19px);line-height:1.4;max-width:34ch}
+#ov .warn{background:#fff4dc;color:#5a3d00;border-radius:6px;padding:6px 12px;font-weight:700;font-size:16px}
+#ov .learn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px;margin-top:4px}
+#ov .learn button{border:2px solid rgba(255,255,255,.75);border-radius:8px;min-width:64px;min-height:52px;font:700 22px/1 var(--f-display);cursor:pointer}
+#ov .close{margin-top:6px;font-size:14px;opacity:.85}
+#ov.flash{animation:flash .28s ease-out}
+@keyframes flash{from{filter:brightness(1.6)}to{filter:none}}
+footer{padding:10px 14px 24px;color:var(--mut);font-size:12.5px;text-align:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:transparent}
+.tabs button{border:2px solid var(--ink);border-radius:8px;min-height:50px;background:#fff;font:700 19px/1 var(--f-display);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bsum{font:700 24px/1.15 var(--f-display);margin-top:12px}
+.bbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bbar i{display:block;height:100%;background:var(--green)}
+.truck{border-top:2px solid var(--ink);padding-top:8px;margin-top:14px}
+.truck h4{margin:0;font:700 18px/1.2 var(--f-display);display:flex;justify-content:space-between;gap:8px}
+.blist{list-style:none;margin:6px 0 0;padding:0}
+.blist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 8px;border-bottom:1px solid var(--line)}
+.blist li.done{background:#e3f4ea}
+.blist code{font:700 14px/1.3 var(--f-mono);word-break:break-all}
+.blist .r{text-align:right;font-weight:700;white-space:nowrap}
+.blist .r small{display:block;font-weight:600;color:var(--green)}
+#bTxt{width:100%;min-height:130px;border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.4 var(--f-mono)}
+#ov.siren{animation:siren .5s steps(1) 6}
+@keyframes siren{0%{filter:none}50%{filter:brightness(.35)}}
+@media (prefers-reduced-motion:reduce){#ov.siren{animation:none}}
+</style>
+</head>
+<body>
+<div id="fileWarn" hidden><b>Atenție:</b> pagina e deschisă dintr-o aplicație de fișiere (<code>content://</code>). Dacă Chrome o reîncarcă, apare „Your file couldn't be accessed”. Deschide-o din Chrome scriind în bara de adrese <b>file:///sdcard/Download/</b> și apasă pe fișier, apoi pune-i bookmark.</div>
+<script>try{ if (location.protocol === "content:") document.getElementById("fileWarn").hidden = false; }catch(e){}</script>
+<header>
+  <div>
+    <h1 id="hT">Sortare colete</h1>
+    <p id="hP"></p>
+  </div>
+</header>
+
+<main>
+  <div class="tabs"><button type="button" data-mode="balik">Balik PUDO</button><button type="button" data-mode="tari">Sortare pe țări</button></div>
+  <section>
+    <div class="sready"><span class="dot"></span><span>Gata de scanare</span></div>
+    <div class="scanfield">
+      <input id="sIn" type="text" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Scanează" aria-label="Cod scanat">
+      <button class="btn" id="sGo" type="button">OK</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="sKb" type="button">Tastează de mână</button>
+      <label class="opt"><input type="checkbox" id="oVoice"> Spune cu voce</label>
+    </div>
+    <div class="ochips" id="cnt" data-in="tari"></div>
+    <div id="bSum" data-in="balik"></div>
+    <div class="row" data-in="balik"><button class="btn ghost small" id="bT1" type="button">Test sunet bun</button><button class="btn ghost small" id="bT2" type="button">Test sirenă</button></div>
+  </section>
+
+  <section data-in="balik">
+    <h3>Ultimele scanări</h3>
+    <ul class="slog" id="bLog"></ul>
+  </section>
+
+  <section data-in="balik">
+    <h3>Lista Balik</h3>
+    <div id="bList"></div>
+    <div class="row"><span id="bClrWrap"><button class="btn ghost small" id="bClr" type="button">Șterge toate bifele</button></span></div>
+  </section>
+
+  <section data-in="balik">
+    <h3>Listă nouă</h3>
+    <p class="hint">Lipești lista în același format, cu „Camionul 1 (…)” și rândurile sub el. O înlocuiește pe cea de acum.</p>
+    <textarea id="bTxt" aria-label="Listă nouă"></textarea>
+    <div class="row"><button class="btn small" id="bLoad" type="button">Încarcă lista</button></div>
+    <div id="bMsg"></div>
+  </section>
+
+  <section data-in="tari">
+    <h3>Ultimele colete</h3>
+    <ul class="slog" id="log"></ul>
+    <div class="row"><span id="logClrWrap"><button class="btn ghost small" id="logClr" type="button">Golește lista și numărătoarea</button></span></div>
+  </section>
+
+  <section data-in="tari">
+    <h3>Ce recunoaște <button class="info" data-i="rules" type="button" aria-label="Ce înseamnă">i</button></h3>
+    <p class="hint">Țara se află din <b>codul curierului</b> de pe colet, nu din eticheta Packeta (Z…), care e la fel pentru toate țările. Regulile sunt verificate pe exporturile din 28.10, 30.10 și 03.11.</p>
+    <div class="tablewrap"><table><thead><tr><th>Țară</th><th>Curier</th><th>Cum arată codul</th></tr></thead><tbody id="rulesBody"></tbody></table></div>
+  </section>
+
+  <section data-in="tari">
+    <h3>BOX NOW <button class="info" data-i="boxnow" type="button" aria-label="Ce înseamnă">i</button></h3>
+    <p class="hint">Codurile BOX NOW (10 cifre) sunt la fel în Grecia, Bulgaria și Cipru, deci țara nu se vede din cod.</p>
+    <label class="opt" style="flex-wrap:wrap">BOX NOW se sortează ca:
+      <select id="bnMode">
+        <option value="BOXNOW">separat (ecran BOX NOW)</option>
+        <option value="GR">Grecia</option>
+        <option value="BG">Bulgaria</option>
+        <option value="CY">Cipru</option>
+      </select>
+    </label>
+  </section>
+
+  <section data-in="tari">
+    <h3>Învățate de tool <button class="info" data-i="learn" type="button" aria-label="Ce înseamnă">i</button></h3>
+    <p class="hint">Când scanezi un cod necunoscut, apeși pe țara corectă și tool-ul ține minte tipul de cod.</p>
+    <div class="tablewrap"><table><thead><tr><th>Țară</th><th>Tip de cod</th><th>Exemplu</th><th></th></tr></thead><tbody id="learnBody"></tbody></table></div>
+    <div class="row">
+      <button class="btn ghost small" id="lExp" type="button">Exportă regulile</button>
+      <label class="btn ghost small" style="display:inline-flex;align-items:center">Importă reguli<input type="file" id="lImp" accept=".json" hidden></label>
+    </div>
+    <div id="lMsg"></div>
+  </section>
+
+  <section data-in="tari">
+    <h3>Culori și sunete</h3>
+    <p class="hint">Apasă pe pătratul colorat ca să schimbi culoarea. <b>Test</b> arată ecranul și cântă sunetul. Volumul ține de <b>volumul media</b> al scannerului, dă-l la maxim.</p>
+    <div id="colGrid"></div>
+    <div class="row"><span id="colRstWrap"><button class="btn ghost small" id="colRst" type="button">Revino la culorile inițiale</button></span></div>
+  </section>
+</main>
+<footer>Totul rămâne pe acest aparat. Nimic nu pleacă pe internet.</footer>
+
+<div id="pop" role="dialog" hidden></div>
+<div id="ov" hidden role="alert" aria-live="assertive"></div>
+
+<script type="text/plain" id="bDef">
+Camionul 1 (E-P42-L-2165978, din P42 Bielsko-Biała, plecat 22.12 14:29) are 11 colete PUDO in 2 din 2 Baliky.
+1	M-P42-XM-234098541	10	125	PL, P42 Bielsko-Biała
+2	M-P42-XM-233344012	1	66	PL, P42 Bielsko-Biała
+Camionul 2 (E-P42-L-2166232, din P42 Bielsko-Biała, plecat 22.12 17:57, sosit la Oradea 08:27) are 86 de colete PUDO in 6 din 7 Baliky.
+1	M-P06-XM-234761748	37	37	PL, P06 Ołtarzew
+2	M-P06-XM-234669163	15	47	PL, P06 Ołtarzew
+3	M-P42-XM-234221229	15	70	PL, P42 Bielsko-Biała
+4	M-P42-XM-233724706	10	140	PL, P42 Bielsko-Biała
+5	M-P06-XM-234726862	6	68	PL, P06 Ołtarzew
+6	M-P06-XM-234738114	3	48	PL, P06 Ołtarzew
+Fara colete PUDO, nu se marcheaza (1): M-P42-XM-233724711.
+Camionul 3 (E-S81-L-2166527, din S81 Bratislava, plecat 22.12 23:00) are 18 colete PUDO in 6 din 7 Baliky.
+1	M-S94-XM-234769603	6	33	SK, S94 Nitra
+2	B-S81-LC-46055612	5	74	SK, S81 Bratislava
+3	M-A01-XM-233540900	3	44	SI, A01 Ljubljana
+4	M-S96-XM-233332522	2	19	SK, S96 Zvolen
+5	M-S19-XM-234647376	1	106	SK, S19 Trnava
+6	M-S19-XM-234664050	1	33	SK, S19 Trnava
+Fara colete PUDO, nu se marcheaza (1): B-S96-LC-53522763.
+Camionul 4 (E-C67-L-2166545, din C67 Holubice, plecat 22.12 23:07) are 1 colet PUDO in 1 din 3 Baliky.
+1	B-C39-LC-29725602	1	7	CZ, C39 Tábor
+Fara colete PUDO, nu se marcheaza (2): B-C67-LC-47351221, B-C67-LC-95936933.
+Camionul 5 (E-C67-L-2166617, din C67 Holubice, plecat 23.12 00:30) are 31 de colete PUDO in 6 din 8 Baliky.
+1	B-C58-LC-04477136	12	14	CZ, C58 Jihlava
+2	M-C10-XM-234709345	6	82	CZ, C10 Praha - Štěrboholy
+3	B-C67-LC-96022267	5	21	CZ, C67 Holubice
+4	M-C22-XM-234723477	4	75	CZ, C22 Rudná
+5	M-S01-XM-233205306	3	45	SK, S01 Žilina
+6	M-C74-XM-234574138	1	68	CZ, C74
+Fara colete PUDO, nu se marcheaza (2): B-C67-LC-45520083, M-C22-XM-234723995.
+Camionul 6 (E-C67-L-2166669, din C67 Holubice, plecat 23.12 02:12) are 35 de colete PUDO in 10 din 16 Baliky.
+1	B-C33-LL-54442746	6	38	CZ, C33 Plzeň
+2	M-C10-XM-234705102 apare si pe camionul 9	5	70	CZ, C10 Praha - Štěrboholy
+3	M-C22-XM-234724108	5	45	CZ, C22 Rudná
+4	M-C70-XM-234724191	5	69	CZ, C70 Ostrava
+5	M-S04-XM-233607828	5	26	SK, S04 Košice
+6	M-C10-XM-234709183	3	52	CZ, C10 Praha - Štěrboholy
+7	B-C33-LL-47091866	2	9	CZ, C33 Plzeň
+8	M-C10-XM-234709582	2	19	CZ, C10 Praha - Štěrboholy
+9	M-C28-XM-234784634	1	5	CZ, C28 Mladá Boleslav
+10	M-S05-XM-234795060	1	5	SK, S05 Levoča
+Fara colete PUDO, nu se marcheaza (6): B-C10-LC-39956952, B-C10-LC-53241465, B-C10-LC-60722716, B-C40-LC-71909662, B-S04-LC-28191485, B-S04-LC-42594641.
+Camionul 7 (E-C67-L-2166695, din C67 Holubice, plecat 23.12 02:41) are 8 colete PUDO in 1 din 1 Balik.
+1	M-C10-XM-234716782	8	108	CZ, C10 Praha - Štěrboholy
+Camionul 8 (E-C67-L-2166696, din C67 Holubice, plecat 23.12 02:42) are 1 colet PUDO in 1 din 1 Balik.
+1	B-C25-LC-79103594	1	10	CZ, C25 Praha - Nehvizdy
+Camionul 9 (E-C65-L-2166691, din C65 Mikulov, plecat 23.12 02:48) are 20 de colete PUDO in 3 din 3 Baliky.
+1	M-C10-XM-234709496	10	149	CZ, C10 Praha - Štěrboholy
+2	M-C70-XM-234571792	8	55	CZ, C70 Ostrava
+3	M-C10-XM-234716668	2	60	CZ, C10 Praha - Štěrboholy
+Camionul 10 (E-H10-L-2166768, din H10 Budapest, plecat 23.12 06:33) are 41 de colete PUDO in 6 din 7 Baliky.
+1	M-H35-XM-234794764	12	16	HU, H35 Miskolc
+2	M-H10-XM-234160049	10	119	HU, H10 Budapest
+3	M-H22-XM-230762214	8	18	HU, H22 Maglód
+4	M-H35-XM-234657618	8	9	HU, H35 Miskolc
+5	M-H22-XM-234781682	2	6	HU, H22 Maglód
+6	M-H10-XM-233353184	1	84	HU, H10 Budapest
+Fara colete PUDO, nu se marcheaza (1): M-H10-XM-234593643.
+Camionul 11 (E-C65-L-2166624, din C65 Mikulov, vine prin Budapesta, etapa spre Oradea neincarcata inca) are 42 de colete PUDO in 6 din 10 Baliky.
+1	M-C77-XM-234498437	12	16	CZ, C77 Olomouc
+2	M-C74-XM-234574200	8	169	CZ, C74
+3	M-C74-XM-234574228	8	152	CZ, C74
+4	M-C74-XM-234574317	7	63	CZ, C74
+5	M-C74-XM-234574209	6	177	CZ, C74
+6	M-C74-XM-234574267	1	137	CZ, C74
+Fara colete PUDO, nu se marcheaza (4): B-C78-LC-31196764, M-C65-XM-234468512, M-C65-XM-234665773, M-C74-XM-234571299.
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+const fmtTime = t => { const d = new Date(t), n = new Date(); const hm = pad(d.getHours()) + ":" + pad(d.getMinutes()); return d.toDateString() === n.toDateString() ? "azi " + hm : pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " " + hm; };
+const K = {log: "sc_log_v1", col: "sc_col_v1", voice: "sc_voice_v1", bn: "sc_boxnow_v1", learn: "sc_learn_v1", mode: "sc_mode_v1", bal: "sc_balik_v1"};
+
+/* ===================== țări, culori, sunete ===================== */
+const CNAME = {CZ: "Cehia", SK: "Slovacia", PL: "Polonia", HU: "Ungaria", BG: "Bulgaria", GR: "Grecia", HR: "Croația", DE: "Germania", AT: "Austria", RO: "România", CY: "Cipru", SI: "Slovenia", FR: "Franța", IT: "Italia", ES: "Spania", NL: "Olanda", BE: "Belgia", BOXNOW: "BOX NOW"};
+const DEF_COL = {CZ: "#7b1fa2", SK: "#ffd000", PL: "#e6007e", HU: "#ff6d00", BG: "#0d47a1", GR: "#00b0d8", HR: "#2e7d32", DE: "#111111", AT: "#8d4b28", RO: "#00796b", CY: "#3949ab", FR: "#5d4037", BOXNOW: "#8bc34a"};
+const ALL_CC = ["CZ", "SK", "PL", "HU", "BG", "GR", "CY", "HR", "DE", "AT", "RO", "FR", "BOXNOW"];
+const LEARN_CC = ["CZ", "SK", "PL", "HU", "BG", "GR", "CY", "HR", "DE", "AT", "RO", "FR"];
+let COL = load(K.col, {});
+const colOf = cc => COL[cc] || DEF_COL[cc] || "#546e7a";
+const fgOf = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#14181f" : "#ffffff"; };
+
+let AC = null, MG = null, NODES = [];
+function hush(){ for (const o of NODES) try { o.stop(); } catch(e){} NODES = []; try { navigator.vibrate && navigator.vibrate(0); window.speechSynthesis && speechSynthesis.cancel(); } catch(e){} }
+function audio(){
+  if (!AC){
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = .001; comp.release.value = .05;
+    MG = AC.createGain(); MG.gain.value = 2.2; MG.connect(comp); comp.connect(AC.destination);
+  }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+/* [frecvență, start, durată, frecvență finală?, formă?] – unde pătrate în 1,3–3,2 kHz = cel mai tare pe difuzorul mic */
+function play(seq, wave = "square"){
+  hush();
+  try {
+    const a = audio(), t0 = a.currentTime + .02;
+    for (const [f, st, d, f2, w] of seq){
+      const o = a.createOscillator(), g = a.createGain(), t = t0 + st;
+      o.type = w || wave; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.linearRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .004); g.gain.setValueAtTime(1, t + d - .008); g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(g); g.connect(MG); o.start(t); o.stop(t + d + .02); NODES.push(o);
+    }
+  } catch(e){}
+}
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+const CSND = {
+  CZ: [[2600, 0, .08], [2600, .12, .08], [2600, .24, .08], [3200, .36, .25]],
+  SK: [[1900, 0, .3], [1900, .38, .3]],
+  PL: [[1300, 0, .5, 3200]],
+  HU: [[3200, 0, .5, 1300]],
+  BG: [[1600, 0, .65]],
+  GR: [[2900, 0, .06], [2900, .1, .06], [2900, .2, .06], [2900, .3, .06], [2900, .4, .06]],
+  CY: [[2900, 0, .06], [2900, .1, .06], [1800, .25, .3]],
+  HR: [[1300, 0, .14], [1300, .2, .14], [2700, .4, .3]],
+  DE: [[1500, 0, .12], [2500, .15, .12], [1500, .3, .12], [2500, .45, .12]],
+  AT: [[2300, 0, .25], [1600, .3, .3]],
+  RO: [[2400, 0, .18]],
+  BOXNOW: [[2000, 0, .15], [1500, .2, .15], [2000, .4, .15], [1500, .6, .15]]
+};
+const DEF_SND = [[2000, 0, .2], [2000, .3, .2]];
+const UNK_SND = [[440, 0, .28, 0, "sawtooth"], [440, .36, .28, 0, "sawtooth"], [440, .72, .45, 0, "sawtooth"]];
+let voice = load(K.voice, true);
+function speak(txt){
+  if (!voice || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "ro-RO"; u.rate = 1.15; u.volume = 1; setTimeout(() => speechSynthesis.speak(u), 450); } catch(e){}
+}
+function feedback(cc){
+  if (!cc){ play(UNK_SND); vib([400, 120, 400]); speak("necunoscut"); return; }
+  play(CSND[cc] || DEF_SND); vib(cc === "CZ" ? [80, 50, 80, 50, 80] : cc === "SK" ? [250, 100, 250] : [150]);
+  speak(cc === "BOXNOW" ? "Box Now" : CNAME[cc] || cc);
+}
+
+/* ===================== reguli (verificate pe exporturi) ===================== */
+const mod7 = s => Number(s.slice(0, -1)) % 7 === Number(s.slice(-1));
+const RULES = [
+  {cc: "GR", car: "ELTA", show: "YZ + 9 cifre + GR", t: s => /^[A-Z]{2}\d{9}GR$/.test(s)},
+  {cc: "GR", car: "ACS", show: "10 cifre, începe cu 28… (cu cifră de control)", t: s => /^28\d{8}$/.test(s) && mod7(s)},
+  {cc: "BG", car: "Speedy", show: "11 cifre, începe cu 637… / 638…", t: s => /^63[6-9]\d{8}$/.test(s)},
+  {cc: "BG", car: "Econt", show: "13 cifre, începe cu 1055… / 1900…", t: s => /^(1055|1900)\d{9}$/.test(s)},
+  {cc: "BG", car: "Sameday BG", show: "1YCK… (și cu 001 la final, de pe eticheta Sameday)", t: s => /^1YCK[A-Z0-9]{8,16}$/.test(s)},
+  {cc: "PL", car: "Poczta Polska", show: "PX + 10 cifre", t: s => /^PX\d{10}$/.test(s)},
+  {cc: "PL", car: "DPD Polonia", show: "13 cifre + U", t: s => /^\d{13}U$/.test(s)},
+  {cc: "PL", car: "InPost", show: "24 cifre, începe cu 52… / 62…", t: s => /^[56]2\d{22}$/.test(s)},
+  {cc: "HU", car: "TOF / Express One", show: "24 cifre, începe cu 67…", t: s => /^67\d{22}$/.test(s)},
+  {cc: "HU", car: "Magyar Posta", show: "PBYY + 9 cifre", t: s => /^PBYY\d{9}$/.test(s)},
+  {cc: "HU", car: "Foxpost", show: "CLFOX + 15 cifre", t: s => /^CLFOX\d{15}$/.test(s)},
+  {cc: "SK", car: "Packeta Home / Remax", show: "8 cifre, începe cu 58…", t: s => /^58\d{6}$/.test(s)},
+  {cc: "HR", car: "Hrvatska pošta", show: "2 litere + 9 cifre + HR", t: s => /^[A-Z]{2}\d{9}HR$/.test(s)},
+  {cc: "HR", car: "Overseas", show: "8 cifre, începe cu 20…", t: s => /^20\d{6}$/.test(s)},
+  {cc: "DE", car: "Hermes", show: "H + 19 cifre", t: s => /^H\d{19}$/.test(s)},
+  {cc: "RO", car: "FAN Courier", show: "13 cifre, începe cu 7000…", t: s => /^7000\d{9}$/.test(s)},
+  {cc: "RO", car: "Sameday RO", show: "1COL…", t: s => /^1COL[A-Z0-9]{8,16}$/.test(s)},
+  {cc: "RO", car: "Cargus", show: "COPK + 7 cifre", t: s => /^COPK\d{7}$/.test(s)},
+  {cc: "FR", car: "Colis Privé", show: "Q + 16 cifre", t: s => /^Q\d{16}$/.test(s)},
+  {cc: "BOXNOW", car: "BOX NOW (GR / BG / CY)", show: "10 cifre (oricare altele)", t: s => /^\d{10}$/.test(s)}
+];
+const norm = raw => String(raw || "").toUpperCase().replace(/[\s\-_.]/g, "").replace(/\+$/, "");
+const isZ = s => /^Z\d{10}([A-Z]{3,5})?$/.test(s);
+/* învățare: tipul codului = forma (literă/cifră) + începutul */
+const shapeOf = s => s.replace(/[A-Z]/g, "A").replace(/\d/g, "9");
+const lkey = s => shapeOf(s) + "|" + s.slice(0, /^\d/.test(s) ? 3 : 2) + "|" + (/[A-Z]{2}$/.test(s) ? s.slice(-2) : "");
+let LEARN = load(K.learn, {});
+let bnMode = load(K.bn, "BOXNOW");
+function classify(raw){
+  const s = norm(raw);
+  if (!s) return null;
+  if (isZ(s)) return {s, z: true};
+  for (const r of RULES) if (r.t(s)){
+    if (r.cc === "BOXNOW"){ const l = LEARN[lkey(s)]; if (l && l.cc !== "?") return {s, cc: l.cc, car: "BOX NOW", learned: true}; return {s, cc: bnMode, car: "BOX NOW", boxnow: true}; }
+    return {s, cc: r.cc, car: r.car};
+  }
+  const l = LEARN[lkey(s)];
+  if (l && l.cc !== "?") return {s, cc: l.cc, car: "cod învățat", learned: true};
+  return {s, cc: ""};
+}
+
+/* ===================== ecranul colorat ===================== */
+const ov = $("ov");
+function showOv(html, bg, fg){
+  ov.style.background = bg; ov.style.color = fg;
+  ov.innerHTML = html + `<div class="close">Atinge ecranul sau scanează următorul</div>`;
+  ov.hidden = false; ov.classList.remove("flash", "siren"); void ov.offsetWidth; ov.classList.add("flash");
+}
+function hideOv(){ hush(); ov.hidden = true; focusScan(); }
+ov.addEventListener("click", e => {
+  const b = e.target.closest("[data-learn]");
+  if (b){ e.stopPropagation(); learn(ov.dataset.code, b.dataset.learn); return; }
+  hideOv();
+});
+function ovFor(r, dup){
+  if (r.z){
+    showOv(`<div class="big">Z</div><div class="what">Asta e eticheta Packeta</div><div class="code">${esc(r.s)}</div><div class="det">Codul Z (și codul QR Packeta) nu conține țara. Scanează <b>codul curierului</b> de pe colet (Speedy, Econt, Sameday, ELTA, ACS…). Dacă are doar eticheta Packeta, țara e în <b>căsuța neagră</b> de jos: <b>*BG</b>, <b>*GR</b>…</div>`, "#4a5361", "#fff");
+    return;
+  }
+  if (!r.cc){
+    ov.dataset.code = r.s;
+    showOv(`<div class="big">?</div><div class="what">Cod necunoscut</div><div class="code">${esc(r.s)}</div><div class="det">Știi ce țară e? Apasă pe ea și tool-ul ține minte tipul ăsta de cod.</div><div class="learn">${LEARN_CC.map(c => `<button type="button" data-learn="${c}" style="background:${colOf(c)};color:${fgOf(colOf(c))}">${c}</button>`).join("")}</div>`, "#4a5361", "#fff");
+    return;
+  }
+  const bg = colOf(r.cc), fg = fgOf(bg);
+  const name = r.cc === "BOXNOW" ? "verifică eticheta: GR / BG / CY" : (CNAME[r.cc] || r.cc).toUpperCase();
+  showOv(`<div class="cc" ${r.cc === "BOXNOW" ? 'style="font-size:clamp(70px,22vw,150px)"' : ""}>${r.cc === "BOXNOW" ? "BOX NOW" : esc(r.cc)}</div><div class="what">${esc(name)}</div>${r.car && r.cc !== "BOXNOW" ? `<div class="det"><b>${esc(r.boxnow && r.cc !== "BOXNOW" ? "BOX NOW" : r.car)}</b>${r.learned && r.car !== "cod învățat" ? " · învățat" : ""}</div>` : ""}<div class="code">${esc(r.s)}</div>${dup ? `<div class="warn">Deja scanat</div>` : ""}`, bg, fg);
+}
+
+/* ===================== scanare + listă ===================== */
+let LOG = load(K.log, {log: [], cnt: {}, seen: []});
+function doScan(raw){
+  if (mode === "balik"){ scanBalik(raw); return; }
+  const r = classify(raw); if (!r) return;
+  const key = r.s, dup = LOG.seen.includes(key);
+  ovFor(r, dup); feedback(r.z ? "" : r.cc);
+  if (r.z) return;
+  if (!dup){ LOG.seen.push(key); if (LOG.seen.length > 6000) LOG.seen = LOG.seen.slice(-5000); const k = r.cc || "?"; LOG.cnt[k] = (LOG.cnt[k] || 0) + 1; }
+  LOG.log.unshift({cc: r.cc, c: r.s, m: [r.car, dup ? "deja scanat" : ""].filter(Boolean).join(" · "), t: Date.now()}); LOG.log = LOG.log.slice(0, 50);
+  save(K.log, LOG); render();
+}
+function learn(code, cc){
+  if (!code || isZ(code)) return;
+  const k = lkey(code), prev = LEARN[k];
+  LEARN[k] = prev && prev.cc !== cc ? {cc: "?", ex: code, n: (prev.n || 1) + 1, conflict: [prev.cc, cc]} : {cc, ex: code, n: (prev ? prev.n : 0) + 1, at: Date.now()};
+  save(K.learn, LEARN);
+  /* corectează ultima intrare din listă */
+  const last = LOG.log.find(x => x.c === code);
+  if (last && !last.cc){ last.cc = cc; last.m = "învățat acum"; if (LOG.cnt["?"]) LOG.cnt["?"]--; if (!LOG.cnt["?"]) delete LOG.cnt["?"]; LOG.cnt[cc] = (LOG.cnt[cc] || 0) + 1; save(K.log, LOG); }
+  const r = classify(code);
+  if (LEARN[k].cc === "?") showOv(`<div class="big">!</div><div class="what">Tipul ăsta de cod apare la mai multe țări</div><div class="code">${esc(code)}</div><div class="det">L-ai marcat și ${esc(LEARN[k].conflict.join(" și "))}. Nu îl mai recunosc automat. Șterge regula din „Învățate de tool” dacă a fost o greșeală.</div>`, "#4a5361", "#fff");
+  else { ovFor(r, false); feedback(r.cc); }
+  render();
+}
+function render(){
+  const cnt = Object.entries(LOG.cnt).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  $("cnt").innerHTML = cnt.length ? cnt.map(([cc, n]) => { const bg = cc === "?" ? "#4a5361" : colOf(cc); return `<span class="och" style="background:${bg};color:${fgOf(bg)}">${cc === "BOXNOW" ? "BOX NOW" : esc(cc)} <b>${n}</b></span>`; }).join("") : `<span class="mini">Aici apare câte colete ai sortat pe fiecare țară.</span>`;
+  $("log").innerHTML = LOG.log.length ? LOG.log.map(x => `<li style="border-left-color:${x.cc ? colOf(x.cc) : "#9aa4b2"}"><span class="v">${x.cc === "BOXNOW" ? "BOX" : esc(x.cc || "?")}</span><span><div class="c">${esc(x.c)}</div><div class="m">${esc(x.m || (x.cc ? "" : "necunoscut"))}</div></span><span class="t">${fmtTime(x.t)}</span></li>`).join("") : `<li style="grid-template-columns:1fr"><span class="mini">Încă nimic scanat.</span></li>`;
+  $("logClrWrap").hidden = !LOG.log.length;
+  $("oVoice").checked = voice;
+  $("bnMode").value = bnMode;
+  const L = Object.entries(LEARN);
+  $("learnBody").innerHTML = L.length ? L.sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([k, v]) => `<tr><td>${v.cc === "?" ? `<b style="color:var(--red)">conflict</b> <span class="mini">${esc((v.conflict || []).join("/"))}</span>` : `<span class="sw" style="background:${colOf(v.cc)}"></span><b>${esc(v.cc)}</b>`}</td><td><code>${esc(k.split("|")[1])}…</code> <span class="mini">${k.split("|")[0].length} caractere</span></td><td><code>${esc(v.ex)}</code></td><td><button class="btn ghost small" type="button" data-del="${esc(k)}">Șterge</button></td></tr>`).join("") : `<tr><td colspan="4" class="mini">Nimic învățat încă.</td></tr>`;
+  $("rulesBody").innerHTML = RULES.map(r => `<tr><td><span class="sw" style="background:${colOf(r.cc)}"></span><b>${r.cc === "BOXNOW" ? "GR/BG/CY" : r.cc}</b></td><td>${esc(r.car)}</td><td>${esc(r.show)}</td></tr>`).join("");
+  const row = cc => `<div class="crow"><input type="color" value="${colOf(cc)}" data-cc="${cc}" aria-label="Culoare ${CNAME[cc] || cc}"><span><b>${cc === "BOXNOW" ? "BOX" : cc}</b> ${esc(CNAME[cc] || "")}</span><button class="btn ghost small" type="button" data-test="${cc}">Test</button></div>`;
+  if (!render.col){ render.col = true; $("colGrid").innerHTML = `<div class="cgrid">${ALL_CC.map(row).join("")}</div>`; }
+}
+
+/* ===================== Balik PUDO ===================== */
+let mode = load(K.mode, "balik");
+const bkey = raw => String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const BCODE = /[A-Z]-[A-Z0-9]+-[A-Z]{2}-\d{6,}/;
+function parseBalik(txt){
+  const trucks = []; let t = null;
+  for (const line of String(txt).split(/\r?\n/)){
+    const h = line.match(/^\s*Camionul\s+(\d+)\s*\(([^)]*)\)/i);
+    if (h){ const p = h[2].split(/,\s*/); t = {n: +h[1], id: p[0], info: p.slice(1).join(", "), rows: [], no: []}; trucks.push(t); continue; }
+    if (/^\s*F[aă]r[aă] colete PUDO/i.test(line)){ if (t) t.no.push(...(line.match(new RegExp(BCODE, "g")) || [])); continue; }
+    const m = line.match(new RegExp("^\\s*\\d+\\s+(" + BCODE.source + ")(.*?)\\s+(\\d+)\\s+(\\d+)\\s+([A-Z]{2},.*)$"));
+    if (m){ if (!t){ t = {n: 1, id: "", info: "", rows: [], no: []}; trucks.push(t); } t.rows.push({c: m[1], note: m[2].trim(), p: +m[3], tot: +m[4], from: m[5].trim()}); }
+  }
+  return trucks;
+}
+/* txt = listă lipită de utilizator (gol = lista din fișier); done = {cod: ora}; log = ultimele scanări */
+let BAL = load(K.bal, {txt: "", done: {}, log: []}), BT = [], BMAP = new Map(), BNO = new Map();
+function indexBalik(){
+  BT = parseBalik(BAL.txt || $("bDef").textContent); BMAP = new Map(); BNO = new Map();
+  for (const t of BT){ for (const r of t.rows) if (!BMAP.has(bkey(r.c))) BMAP.set(bkey(r.c), {r, t}); for (const c of t.no) BNO.set(bkey(c), {c, t}); }
+}
+/* potrivire: codul întreg (cu sau fără liniuțe), codul cu ceva în plus la capete, sau doar numărul de la final */
+function findIn(map, s){
+  if (map.has(s)) return map.get(s);
+  for (const [k, v] of map) if (s.includes(k) || (/^\d{8,9}$/.test(s) && k.match(/\d+$/)[0] === s)) return v;
+  return null;
+}
+const OK_SND = [[1500, 0, .1], [2100, .12, .1], [2900, .24, .35]];
+const SIREN = [0, 1, 2, 3].flatMap(i => [[800, i * .8, .4, 2800, "square"], [2800, i * .8 + .4, .4, 800, "square"]]);
+function okSound(n){ play(OK_SND); vib([120]); if (n) speak(n === 1 ? "un colet" : n + (n % 100 >= 20 || n % 100 === 0 ? " de" : "") + " colete"); }
+function siren(){ play(SIREN); vib([500, 100, 500, 100, 500, 100, 500]); }
+function scanBalik(raw){
+  const s = bkey(raw); if (!s) return;
+  const hit = findIn(BMAP, s); let e;
+  if (hit){
+    const {r, t} = hit, k = bkey(r.c), was = BAL.done[k];
+    if (!was) BAL.done[k] = Date.now();
+    showOv(`<div class="big">DA</div><div class="what">Camionul ${t.n} · ${esc(r.from)}</div><div class="cc" style="font-size:clamp(90px,30vw,190px)">${r.p}</div><div class="what">PUDO din ${r.tot} colete</div><div class="code">${esc(r.c)}</div>${r.note ? `<div class="det">${esc(r.note)}</div>` : ""}${was ? `<div class="warn">Deja scanat, ${fmtTime(was)}</div>` : ""}`, "#1d7f49", "#fff");
+    okSound(r.p);
+    e = {ok: 1, c: r.c, m: `Camionul ${t.n} · ${r.p} PUDO` + (was ? " · deja scanat" : "")};
+  } else {
+    const no = findIn(BNO, s), shown = no ? no.c : String(raw).trim();
+    showOv(`<div class="big">NU</div><div class="what">${no ? "Balik fără colete PUDO" : "Nu e pe listă"}</div><div class="code">${esc(shown)}</div><div class="det">${no ? `Camionul ${no.t.n}. Nu se marchează.` : "Codul ăsta nu e printre Balik-urile cu PUDO."}</div>`, "#c4161c", "#fff");
+    ov.classList.remove("flash"); ov.classList.add("siren"); siren();
+    e = {ok: 0, c: shown, m: no ? `Camionul ${no.t.n} · fără PUDO` : "nu e pe listă"};
+  }
+  e.t = Date.now(); BAL.log.unshift(e); BAL.log = BAL.log.slice(0, 15);
+  save(K.bal, BAL); renderBalik();
+}
+function renderBalik(){
+  const all = [...BMAP.keys()], d = all.filter(k => BAL.done[k]).length;
+  $("bSum").innerHTML = `<div class="bsum">${d} din ${all.length} Balik scanate</div><div class="bbar"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></div>`;
+  $("bLog").innerHTML = BAL.log.length ? BAL.log.map(x => `<li style="border-left-color:${x.ok ? "#1d7f49" : "#c4161c"}"><span class="v">${x.ok ? "DA" : "NU"}</span><span><div class="c">${esc(x.c)}</div><div class="m">${esc(x.m)}</div></span><span class="t">${fmtTime(x.t)}</span></li>`).join("") : `<li style="grid-template-columns:1fr"><span class="mini">Încă nimic scanat.</span></li>`;
+  $("bList").innerHTML = BT.map(t => `<div class="truck"><h4><span>Camionul ${t.n}</span><span>${t.rows.filter(r => BAL.done[bkey(r.c)]).length}/${t.rows.length}</span></h4><div class="mini">${esc([t.id, t.info].filter(Boolean).join(", "))}</div><ul class="blist">${t.rows.map(r => { const w = BAL.done[bkey(r.c)]; return `<li class="${w ? "done" : ""}"><span><code>${esc(r.c)}</code><div class="mini">${esc(r.from)}${r.note ? " · " + esc(r.note) : ""}</div></span><span class="r">${r.p} din ${r.tot}${w ? `<small>✓ ${fmtTime(w)}</small>` : ""}</span></li>`; }).join("")}</ul>${t.no.length ? `<div class="mini" style="margin-top:6px">Fără PUDO, sună sirena: ${t.no.map(esc).join(", ")}</div>` : ""}</div>`).join("");
+  $("bClrWrap").hidden = !d;
+}
+function setMode(m){
+  mode = m; save(K.mode, m);
+  document.querySelectorAll("[data-in]").forEach(x => { x.hidden = x.dataset.in !== m; });
+  document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === m));
+  $("hT").textContent = m === "balik" ? "Balik cu colete PUDO" : "Sortare colete pe țări";
+  $("hP").textContent = m === "balik" ? "Verde = e pe listă · sirenă = alt cod" : "Packeta România · scanezi codul curierului, ecranul arată țara";
+}
+document.querySelectorAll("[data-mode]").forEach(x => x.onclick = () => { setMode(x.dataset.mode); focusScan(); });
+$("bT1").onclick = () => { okSound(10); focusScan(); };
+$("bT2").onclick = () => { siren(); focusScan(); };
+$("bLoad").onclick = () => {
+  const txt = $("bTxt").value, p = parseBalik(txt), n = p.reduce((a, t) => a + t.rows.length, 0);
+  if (!n){ $("bMsg").innerHTML = `<div class="err">N-am găsit niciun cod Balik în text. Lista veche a rămas.</div>`; return; }
+  BAL.txt = txt; indexBalik();
+  BAL.done = Object.fromEntries(Object.entries(BAL.done).filter(([k]) => BMAP.has(k)));
+  const ok = save(K.bal, BAL); $("bTxt").value = ""; renderBalik();
+  $("bMsg").innerHTML = `<div class="ok">Am încărcat ${n} Balik din ${p.length} camioane.${ok ? "" : " Atenție: aparatul nu le poate salva, se pierd la reîncărcare."}</div>`;
+};
+document.addEventListener("pointerdown", () => { try { audio(); } catch(e){} }, {once: true});
+
+/* ===================== intrare scanner ===================== */
+const sIn = $("sIn");
+let kb = false, sT = null;
+const looksDone = v => { const s = norm(v); return s.length >= 8 && (isZ(s) || RULES.some(r => r.cc !== "BOXNOW" && r.t(s)) || !!LEARN[lkey(s)]); };
+function focusScan(){ if (!kb) try { sIn.focus({preventScroll: true}); } catch(e){} }
+function submit(){ clearTimeout(sT); const v = sIn.value.trim(); sIn.value = ""; if (v) doScan(v); if (!kb) focusScan(); }
+sIn.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Tab"){ e.preventDefault(); e.stopPropagation(); submit(); } });
+/* unele profile DataWedge nu trimit Enter: dacă codul e complet și nu mai vine nimic 300 ms, îl verific singur */
+sIn.addEventListener("input", () => { clearTimeout(sT); if (!kb && (looksDone(sIn.value) || norm(sIn.value).length >= 8)) sT = setTimeout(submit, 350); });
+sIn.addEventListener("blur", () => { if (!kb) setTimeout(() => { const a = document.activeElement; if (!a || a === document.body) focusScan(); }, 120); });
+$("sGo").onclick = submit;
+$("sKb").onclick = () => { kb = !kb; sIn.setAttribute("inputmode", kb ? "text" : "none"); $("sKb").textContent = kb ? "Înapoi la scanner" : "Tastează de mână"; sIn.blur(); setTimeout(() => sIn.focus(), 50); };
+let kBuf = "", kT = null;
+document.addEventListener("keydown", e => {
+  if (e.target === sIn) return;
+  const tg = e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") return;
+  if (e.key === "Escape"){ closePop(); if (!ov.hidden) hideOv(); return; }
+  if (e.key === "Enter" || e.key === "Tab"){ if (kBuf){ e.preventDefault(); const v = kBuf; kBuf = ""; clearTimeout(kT); doScan(v); } else if (!ov.hidden && e.key === "Enter"){ e.preventDefault(); hideOv(); } return; }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){ kBuf += e.key; clearTimeout(kT); kT = setTimeout(() => { const v = kBuf; kBuf = ""; if (norm(v).length >= 8) doScan(v); }, 350); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ render(); renderBalik(); focusScan(); } });
+
+/* ===================== setări ===================== */
+function twoStep(wrapId, label, onYes){
+  const w = $(wrapId), orig = w.innerHTML;
+  w.innerHTML = `<span class="confirm">${esc(label)} <button class="btn small" type="button" data-y>Da</button><button class="btn ghost small" type="button" data-n>Nu</button></span>`;
+  const back = () => { w.innerHTML = orig; bind(); };
+  w.querySelector("[data-y]").onclick = () => { back(); onYes(); };
+  w.querySelector("[data-n]").onclick = back;
+}
+function bind(){
+  const a = $("logClr"); if (a) a.onclick = () => twoStep("logClrWrap", "Golești lista?", () => { LOG = {log: [], cnt: {}, seen: []}; save(K.log, LOG); render(); });
+  const c = $("bClr"); if (c) c.onclick = () => twoStep("bClrWrap", "Ștergi toate bifele?", () => { BAL.done = {}; BAL.log = []; save(K.bal, BAL); renderBalik(); });
+  const b = $("colRst"); if (b) b.onclick = () => twoStep("colRstWrap", "Revii la culorile inițiale?", () => { COL = {}; save(K.col, COL); render.col = false; render(); });
+}
+bind();
+$("oVoice").onchange = e => { voice = e.target.checked; save(K.voice, voice); focusScan(); };
+$("bnMode").onchange = e => { bnMode = e.target.value; save(K.bn, bnMode); focusScan(); };
+$("colGrid").addEventListener("input", e => { const i = e.target.closest("input[type=color]"); if (!i) return; COL[i.dataset.cc] = i.value; save(K.col, COL); render(); });
+$("colGrid").addEventListener("click", e => { const b = e.target.closest("[data-test]"); if (!b) return; const cc = b.dataset.test; ovFor({s: "TEST", cc, car: "test"}, false); feedback(cc); });
+$("learnBody").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; delete LEARN[b.dataset.del]; save(K.learn, LEARN); render(); });
+$("lExp").onclick = () => {
+  const blob = new Blob([JSON.stringify({tip: "sortare-reguli", at: Date.now(), reguli: LEARN}, null, 1)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "reguli_sortare.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$("lImp").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const j = JSON.parse(await f.text()); const r = j.reguli || j; let n = 0; for (const [k, v] of Object.entries(r)) if (v && v.cc && /\|/.test(k)){ LEARN[k] = v; n++; } save(K.learn, LEARN); render(); $("lMsg").innerHTML = `<div class="ok">Am importat ${n} reguli.</div>`; }
+  catch(err){ $("lMsg").innerHTML = `<div class="err">Fișierul nu e o listă de reguli.</div>`; }
+};
+
+/* ===================== info ===================== */
+const INFO = {
+  rules: ["Ce recunoaște", "<p>Eticheta Packeta (<b>Z</b> + 10 cifre) are un număr la întâmplare, la fel pentru toate țările. Țara se vede din <b>codul curierului</b> lipit pe colet: Speedy, Econt, ELTA, ACS, InPost etc.</p><p>Regulile au fost verificate pe peste 16.000 de colete din exporturi. Dacă scanezi Z, tool-ul îți spune să scanezi codul curierului.</p>"],
+  boxnow: ["BOX NOW", "<p>BOX NOW folosește coduri de 10 cifre la întâmplare, la fel în Grecia, Bulgaria și Cipru. Am verificat 1.075 de coduri: nu există nicio diferență între țări.</p><p>Alege aici ce să afișeze: ecran separat BOX NOW (verifici eticheta) sau direct o țară, dacă toate merg în același loc.</p><p>Codurile ACS (tot 10 cifre) se deosebesc printr-o cifră de control, deci ies mereu Grecia.</p>"],
+  learn: ["Învățate de tool", "<p>Când scanezi un cod pe care nu-l cunosc, apeși pe țara corectă. Tool-ul ține minte <b>tipul</b> de cod (lungimea, literele/cifrele și primele caractere) și data viitoare îl recunoaște singur.</p><p>Dacă marchezi același tip de cod cu două țări diferite, regula devine „conflict” și nu mai e folosită.</p><p><b>Exportă / Importă</b>: ca să ai aceleași reguli pe toate scannerele.</p>"]
+};
+const pop = $("pop"); let popBtn = null;
+function closePop(){ pop.hidden = true; popBtn = null; }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".info");
+  if (b){
+    e.preventDefault(); e.stopPropagation();
+    if (popBtn === b){ closePop(); return; }
+    const x = INFO[b.dataset.i]; if (!x) return;
+    pop.innerHTML = `<h5>${x[0]}</h5>${x[1]}`; pop.hidden = false; popBtn = b;
+    const r = b.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = Math.min(Math.max(12, r.left + r.width / 2 - pw / 2), innerWidth - pw - 12) + "px";
+    let top = r.bottom + 8; if (top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 8); pop.style.top = top + "px";
+    return;
+  }
+  if (!e.target.closest("#pop")) closePop();
+}, true);
+window.addEventListener("scroll", closePop, true);
+
+indexBalik(); setMode(mode === "tari" ? "tari" : "balik"); render(); renderBalik(); focusScan();
+</script>
+</body>
+</html>
